@@ -115,7 +115,15 @@ export default class RichEditorPlugin extends AdminForthPlugin {
         adminforth: IAdminForth, options: PluginOptions, recordId: any, s3Paths: string[], adminUser: AdminUser
       ) => {
         process.env.HEAVY_DEBUG && console.log('📸 Creating attachment records', JSON.stringify(recordId))
-        await Promise.all(s3Paths.map(async (s3Path) => {
+        if (!s3Paths.length) {
+          return;
+        }
+        // a key held by another record is not a fresh upload: claiming it would let the editor delete that file by removing the image
+        const claimed = await adminforth.resource(options.attachments.attachmentResource).list(
+          Filters.IN(options.attachments.attachmentFieldName, s3Paths)
+        );
+        const claimedPaths = claimed.map((a: any) => a[options.attachments.attachmentFieldName]);
+        await Promise.all(s3Paths.filter(s3Path => !claimedPaths.includes(s3Path)).map(async (s3Path) => {
           await adminforth.resource(this.attachmentResource.resourceId)
             .asSystem({ adminUser })
             .create({
@@ -128,16 +136,18 @@ export default class RichEditorPlugin extends AdminForthPlugin {
       }
 
       const deleteAttachmentRecords = async (
-        adminforth: IAdminForth, options: PluginOptions, s3Paths: string[], adminUser: AdminUser
+        adminforth: IAdminForth, options: PluginOptions, recordId: any, s3Paths: string[], adminUser: AdminUser
       ) => {
         if (!s3Paths.length) {
           return;
         }
         const attachmentPrimaryKeyField = this.attachmentResource.columns.find(c => c.primaryKey);
-        
-        const attachments = await adminforth.resource(options.attachments.attachmentResource).list(
-          Filters.IN(options.attachments.attachmentFieldName, s3Paths)
-        );
+
+        const attachments = await adminforth.resource(options.attachments.attachmentResource).list([
+          Filters.EQ(options.attachments.attachmentRecordIdFieldName, recordId),
+          Filters.EQ(options.attachments.attachmentResourceIdFieldName, resourceConfig.resourceId),
+          Filters.IN(options.attachments.attachmentFieldName, s3Paths),
+        ]);
 
         await Promise.all(attachments.map(async (a: any) => {
           // attachment bookkeeping must not fail the save of the edited record
@@ -188,7 +198,7 @@ export default class RichEditorPlugin extends AdminForthPlugin {
           process.env.HEAVY_DEBUG && console.log('📸 Found s3Paths to add', toAdd);
 
           await Promise.all([
-            deleteAttachmentRecords(adminforth, this.options, toDelete, adminUser),
+            deleteAttachmentRecords(adminforth, this.options, recordId, toDelete, adminUser),
             createAttachmentRecords(adminforth, this.options, recordId, toAdd, adminUser)
           ]);
 
@@ -208,7 +218,7 @@ export default class RichEditorPlugin extends AdminForthPlugin {
           );
           const existingS3Paths = existingAparts.map((a: any) => a[this.options.attachments.attachmentFieldName]);
           process.env.HEAVY_DEBUG && console.log('📸 Found s3Paths to delete', existingS3Paths);
-          await deleteAttachmentRecords(adminforth, this.options, existingS3Paths, adminUser);
+          await deleteAttachmentRecords(adminforth, this.options, record[editorRecordPkField.name], existingS3Paths, adminUser);
 
           return { ok: true };
         }
