@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Rich editor plugin for adminforth",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "publishConfig": {
@@ -23,18 +26,18 @@
   "author": "DevForth (https://devforth.io)",
   "license": "MIT",
   "dependencies": {
-    "cheerio": "^1.0.0",
-    "zod": "^4.3.6"
+    "cheerio": "^1.2.0",
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "adminforth": "^4.22.0"
   },
   "devDependencies": {
-    "@types/node": "^22.10.7",
-    "adminforth": "^4.22.0",
-    "semantic-release": "^24.2.1",
+    "@types/node": "^22.20.7",
+    "adminforth": "^4.28.3",
+    "semantic-release": "^25.0.9",
     "semantic-release-slack-bot": "^4.0.2",
-    "typescript": "^5.7.3"
+    "typescript": "^7.0.2"
   },
   "release": {
     "plugins": [
