@@ -1,6 +1,6 @@
 {
   "name": "@adminforth/rich-editor",
-  "version": "1.0.0",
+  "version": "0.0.0-semantic-release",
   "description": "Rich editor plugin for adminforth",
   "type": "module",
   "engines": {
