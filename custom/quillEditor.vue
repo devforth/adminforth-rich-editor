@@ -246,7 +246,7 @@ async function saveToServer(file: File) {
   }
 
   // here we have s3Path, call createResource to save the image
-  const range = quill.getSelection();
+  const range = quill.getSelection() ?? quill.selection.savedRange;
     const formats = quill.getFormat(range.index);
 
     // here we are checking if we are inside table cell

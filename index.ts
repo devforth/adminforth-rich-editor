@@ -315,7 +315,7 @@ export default class RichEditorPlugin extends AdminForthPlugin {
         const promptLimit = this.options.completion.expert?.promptInputLimit || 500;
         const inputContext = this.generateRecordContext(
           recordNoField,
-          this.options.completion.expert?.recordContext?.maxFields || 5, 
+          this.options.completion.expert?.recordContext?.maxFields ?? 5, 
           this.options.completion.expert?.recordContext?.maxFieldLength || 300,
           this.options.completion.expert?.recordContext?.splitParts || 5,
         );
