@@ -196,7 +196,7 @@ async function saveToServer(file: File) {
   const originalFilename = file.name.split('.').slice(0, -1).join('.');
   const originalExtension = file.name.split('.').pop();
   // send fd to s3
-  const { uploadUrl, tagline, previewUrl, filePath, error, contentType: uploadContentType } = await callAdminForthApi({
+  const { uploadUrl, uploadExtraParams, previewUrl, filePath, error, contentType: uploadContentType } = await callAdminForthApi({
       path: `/plugin/${props.meta.uploadPluginInstanceId}/get_file_upload_url`,
       method: 'POST',
       body: {
@@ -229,7 +229,7 @@ async function saveToServer(file: File) {
     });
     xhr.open('PUT', uploadUrl, true);
     xhr.setRequestHeader('Content-Type', uploadContentType || file.type);
-    xhr.setRequestHeader('x-amz-tagging', tagline);
+    uploadExtraParams && Object.entries(uploadExtraParams).forEach(([key, value]: [string, string]) => xhr.setRequestHeader(key, value));
     xhr.send(file);
   });
   if (!success) {
@@ -461,7 +461,7 @@ async function emitTextUpdate() {
   const isEmpty = isQuillContentEmpty(html);
   dbg('⬆️ emit value suggestion-input', html);
   // console.log('⬆️ emit value suggestion-input', html);
-  emit('update:value', html);
+  emit('update:value', isEmpty && !doc.querySelector('img, iframe, video, table') ? '' : html);
 }
 
 // Auto-Completion functions
