@@ -603,6 +603,10 @@ async function startCompletion() {
   tmt = setTimeout(async () => {
     const currentTmt = tmt;
     const cursorPosition = quill.getSelection();
+    if (!cursorPosition) {
+      // the user has left the field
+      return;
+    }
     dbg('👇 get pos', cursorPosition.index, cursorPosition.length)
     if (cursorPosition.length !== 0) {
       // we will not complete if text selected
