@@ -106,30 +106,51 @@ export default class RichEditorPlugin extends AdminForthPlugin {
         const s3Paths = [];
         $('img[data-s3path]').each((i, el) => {
           const src = $(el).attr('data-s3path');
-          s3Paths.push(src);
+          // the editor writes 'null' or 'undefined' for an image without a path, e.g. an external one
+          if (src && src !== 'null' && src !== 'undefined') {
+            s3Paths.push(src);
+          }
         });
         return s3Paths;
       }
 
       const createAttachmentRecords = async (
-        adminforth: IAdminForth, options: PluginOptions, recordId: any, s3Paths: string[], adminUser: AdminUser
+        adminforth: IAdminForth, options: PluginOptions, recordId: any, s3Paths: string[], adminUser: AdminUser, storedId = recordId
       ) => {
         process.env.HEAVY_DEBUG && console.log('📸 Creating attachment records', JSON.stringify(recordId))
         if (!s3Paths.length) {
           return;
         }
-        // a key held by another record is not a fresh upload: claiming it would let the editor delete that file by removing the image
         const claimed = await adminforth.resource(options.attachments.attachmentResource).list(
           Filters.IN(options.attachments.attachmentFieldName, s3Paths)
         );
-        const claimedPaths = claimed.map((a: any) => a[options.attachments.attachmentFieldName]);
-        await Promise.all(s3Paths.filter(s3Path => !claimedPaths.includes(s3Path)).map(async (s3Path) => {
+        // a file of another record, e.g. of the original of a clone, gets an attachment record here too,
+        // but upload plugins before 3.0.15 delete a file together with the first of its attachment records,
+        // and the attachment records of a composite key have only its first part, so own ones cannot be told apart
+        const canShareFile = resourceConfig.columns.filter(c => c.primaryKey).length === 1
+          && 'isKeyInUse' in this.uploadPlugin && await this.uploadPlugin.pluginOptions.storageAdapter.objectCanBeAccesedPublicly();
+        // several resources can show the same table, and SQLite saves the number 1 in a text column as '1.0'
+        const sameTableResourceIds = adminforth.config.resources
+          .filter(r => r.table === resourceConfig.table && r.dataSource === resourceConfig.dataSource).map(r => r.resourceId);
+        const isOwn = (a: any) => sameTableResourceIds.includes(a[options.attachments.attachmentResourceIdFieldName])
+          && [`${recordId}`, `${recordId}.0`].includes(String(a[options.attachments.attachmentRecordIdFieldName]));
+        await Promise.all([...new Set(s3Paths)].map(async (s3Path) => {
+          const holders = claimed.filter((a: any) => a[options.attachments.attachmentFieldName] === s3Path);
+          if (holders.length && (!canShareFile || holders.some(isOwn))) {
+            return;
+          }
           await adminforth.resource(this.attachmentResource.resourceId)
             .asSystem({ adminUser })
             .create({
               [options.attachments.attachmentFieldName]: s3Path,
-              [options.attachments.attachmentRecordIdFieldName]: recordId,
+              // an edit gets a number as text, and the delete hook does not find that on SQLite and MongoDB
+              [options.attachments.attachmentRecordIdFieldName]: holders.length ? storedId : recordId,
               [options.attachments.attachmentResourceIdFieldName]: resourceConfig.resourceId,
+            })
+            .catch((err) => {
+              // e.g. a unique index on the path: the file has an attachment record already, so the save must not fail
+              if (!holders.length) throw err;
+              console.error('Error creating attachment record for', s3Path, err);
             });
         }
         ));
@@ -178,7 +199,7 @@ export default class RichEditorPlugin extends AdminForthPlugin {
       // after edit we need to delete attachments that are not in the html anymore
       // and add new ones
       (resourceConfig.hooks.edit.afterSave).push(
-        async ({ recordId, updates, adminUser }: { recordId: any, updates: any, adminUser: AdminUser }) => {
+        async ({ recordId, oldRecord, updates, adminUser }: { recordId: any, oldRecord?: any, updates: any, adminUser: AdminUser }) => {
           process.env.HEAVY_DEBUG && console.log('⚓ Cought hook', recordId, 'updates', updates);
           if (updates[this.options.htmlFieldName] === undefined) {
             // field was not changed, do nothing
@@ -199,7 +220,7 @@ export default class RichEditorPlugin extends AdminForthPlugin {
 
           await Promise.all([
             deleteAttachmentRecords(adminforth, this.options, recordId, toDelete, adminUser),
-            createAttachmentRecords(adminforth, this.options, recordId, toAdd, adminUser)
+            createAttachmentRecords(adminforth, this.options, recordId, toAdd, adminUser, oldRecord?.[editorRecordPkField.name])
           ]);
 
           return { ok: true };
