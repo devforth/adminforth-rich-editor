@@ -1,11 +1,9 @@
 <template>
   <div
     v-if="wasQuillInitializedSuccessfully" 
-    class="af-quill-editor block w-full whitespace-normal rounded-default border shadow-customLight transition-colors
-      bg-lightInputBackground text-lightInputText border-lightInputBorder hover:border-lightInputBorderHover
-      focus-within:border-lightInputFocusBorder focus-within:ring-[3px] focus-within:ring-lightInputFocusRing
-      dark:bg-darkInputBackground dark:text-darkInputText dark:border-darkInputBorder dark:hover:border-darkInputBorderHover
-      dark:focus-within:border-darkInputFocusBorder dark:focus-within:ring-darkInputFocusRing"
+    class="af-quill-editor block w-full whitespace-normal rounded-default border shadow-control transition-colors
+      bg-surface text-text border-border-control hover:border-border-control-hover
+      focus-within:border-primary focus-within:ring-[3px] focus-within:ring-ring"
   >
     <div  
       ref="editor"
@@ -22,7 +20,6 @@
       :modelValue="currentValue"
       @update:modelValue="emit('update:value', $event);"
       placeholder="Enter some text..."
-      class="w-64"
    />
 
 
@@ -651,13 +648,14 @@ function removeCompletionOnBlur() {
 
 </script>
 
-<style lang="scss">
+<style>
+@reference "@/index.css";
 
 .af-quill-editor {
 
-  // the toolbar sits on a hairline over the text, its buttons are quiet like AFCL ghost icon buttons
+  /* the toolbar sits on a hairline over the text, its buttons are quiet like AFCL ghost icon buttons */
   .ql-toolbar.ql-snow[class] {
-    @apply flex flex-wrap items-center gap-0.5 border-0 border-b border-lightInputBorder px-1.5 py-1 dark:border-darkInputBorder;
+    @apply flex flex-wrap items-center gap-0.5 border-0 border-b border-border-control px-1.5 py-1;
     font-family: inherit;
 
     .ql-formats {
@@ -665,7 +663,7 @@ function removeCompletionOnBlur() {
     }
 
     button, .ql-picker-label {
-      @apply w-7 h-7 p-1.5 rounded-default border-0 text-lightInputIconColor transition-colors dark:text-darkInputIconColor;
+      @apply w-7 h-7 p-1.5 rounded-default border-0 text-text-muted transition-colors;
     }
 
     button svg, .ql-picker-label svg {
@@ -673,11 +671,11 @@ function removeCompletionOnBlur() {
     }
 
     button:hover, .ql-picker-label:hover {
-      @apply bg-lightSecondaryDarken text-lightInputText dark:bg-darkSecondaryLighten dark:text-darkInputText;
+      @apply bg-surface-hover text-text;
     }
 
     button.ql-active, .ql-picker-label.ql-active, .ql-picker-item.ql-selected {
-      @apply text-lightPrimary dark:text-darkPrimary;
+      @apply text-primary;
     }
 
     .ql-picker.ql-icon-picker {
@@ -685,11 +683,11 @@ function removeCompletionOnBlur() {
     }
 
     .ql-picker-options {
-      @apply p-1 rounded-lg border-0 bg-lightDropdownOptionsBackground shadow-popover dark:bg-darkDropdownOptionsBackground dark:shadow-darkPopover;
+      @apply p-1 rounded-lg border-0 bg-surface-raised shadow-popover;
     }
 
     .ql-picker-item {
-      @apply w-7 h-7 p-1.5 rounded-md text-lightInputIconColor hover:bg-lightDropdownOptionsHoverBackground hover:text-lightInputText dark:text-darkInputIconColor dark:hover:bg-darkDropdownOptionsHoverBackground dark:hover:text-darkInputText;
+      @apply w-7 h-7 p-1.5 rounded-md text-text-muted hover:bg-surface-active hover:text-text;
     }
   }
 
@@ -703,16 +701,16 @@ function removeCompletionOnBlur() {
       @apply px-3 py-2.5 text-sm;
       min-height: 100px;
       &.ql-blank::before {
-        @apply left-3 right-3 not-italic text-lightInputPlaceholderText dark:text-darkInputPlaceholderText;
+        @apply left-3 right-3 not-italic text-text-faint;
       }
     }
   }
 
   .ql-editor [completer] {
-    @apply italic text-lightInputPlaceholderText dark:text-darkInputPlaceholderText;
+    @apply italic text-text-faint;
   }
 
-  // basic typography
+  /* basic typography */
   .ql-editor {
     line-height: 1.5;
 
@@ -742,21 +740,21 @@ function removeCompletionOnBlur() {
     /* Horizontal rule */
     hr {
       margin: 0.8rem 0;
-      @apply border-0 border-t border-lightInputBorder dark:border-darkInputBorder;
+      @apply border-0 border-t border-border-control;
     }
 
     /* Blockquotes */
     blockquote {
       margin: 0.8rem 0;
       padding-left: 0.8rem;
-      @apply border-0 border-l-2 border-lightInputBorder text-lightInputIconColor dark:border-darkInputBorder dark:text-darkInputIconColor;
+      @apply border-0 border-l-2 border-border-control text-text-muted;
     }
 
     /* Preformatted text */
     pre {
       margin: 0.8rem 0;
       padding: 0.4rem;
-      @apply rounded bg-lightSecondaryDarken text-lightInputText dark:bg-darkSecondaryLighten dark:text-darkInputText;
+      @apply rounded bg-surface-hover text-text;
     }
 
     /* Tables */
@@ -767,7 +765,7 @@ function removeCompletionOnBlur() {
 
     th, td {
       padding: 0.3rem;
-      @apply border border-lightInputBorder dark:border-darkInputBorder;
+      @apply border border-border-control;
     }
 
     thead th {
@@ -782,181 +780,137 @@ function removeCompletionOnBlur() {
     }
   }
 
-  // Quill's own icons which are left (table menus) follow the muted icon color too
+  /* Quill's own icons which are left (table menus) follow the muted icon color too */
   .ql-snow .ql-stroke {
-    @apply stroke-lightInputIconColor dark:stroke-darkInputIconColor;
+    @apply stroke-text-muted;
   }
 
   .ql-snow .ql-fill {
-    @apply fill-lightInputIconColor dark:fill-darkInputIconColor;
+    @apply fill-text-muted;
   }
 
   .ql-snow .ql-active .ql-stroke {
-    @apply stroke-lightPrimary dark:stroke-darkPrimary;
+    @apply stroke-primary;
   }
 
   .ql-snow .ql-active .ql-fill {
-    @apply fill-lightPrimary dark:fill-darkPrimary;
+    @apply fill-primary;
   }
 
 }
 
 .ql-table-button-disabled {
-  background-color: theme('colors.lightInputBackground') !important;
+  background-color: var(--surface) !important;
   svg path  {
     opacity: 0.5;
   } 
   svg .ql-stroke, svg .ql-fill {
-    stroke: theme('colors.lightPrimary') !important;
-    opacity: 0.5 !important;
-  }
-}
-
-.dark .ql-table-button-disabled {
-  background-color: theme('colors.darkInputBackground') !important;
-  svg path  {
-    opacity: 0.5;
-  }
-  svg .ql-stroke, svg .ql-fill {
-    stroke: theme('colors.darkPrimary') !important;
+    stroke: var(--primary) !important;
     opacity: 0.5 !important;
   }
 }
 
 .ql-table-select-container {
-  @apply dark:bg-darkForm;
-  @apply bg-lightForm;
+  @apply bg-surface;
 }
 
 .ql-table-select-label {
-  @apply dark:text-darkInputText;
-  @apply text-lightInputText;
+  @apply text-text;
 }
 
 .ql-table-select-list span {
-  @apply dark:border-darkInputBorder;
-  @apply border-lightInputBorder;
-  @apply bg-lightInputBackground;
-  @apply dark:bg-darkInputBackground;
+  @apply border-border-control;
+  @apply bg-surface;
 }
 
 .ql-table-menus-container, .ql-table-dropdown-list, .ql-table-properties-form {
 
   h2 {
-    @apply dark:text-darkInputText;
-    @apply text-lightInputText;
+    @apply text-text;
   }
 
-  @apply dark:bg-darkForm;
-  @apply bg-lightForm;
-  @apply dark:border-darkInputBorder;
-  @apply border-lightInputBorder;
+  @apply bg-surface;
+  @apply border-border-control;
   
   .ql-table-dropdown svg path {
-    @apply fill-lightPrimary;
-    @apply dark:fill-darkPrimary;
-    @apply stroke-lightInputText;
-    @apply dark:stroke-darkInputText;
+    @apply fill-primary;
+    @apply stroke-text;
   }
 
   .ql-table-dropdown[data-category="delete"] svg path {
-    @apply fill-lightForm;
-    @apply dark:fill-darkForm;
-    @apply stroke-lightPrimary;
-    @apply dark:stroke-darkPrimary;
+    @apply fill-surface;
+    @apply stroke-primary;
   }
 
   .ql-table-dropdown[data-category="delete"]:hover svg path {
-    @apply fill-lightInputBackground;
-    @apply dark:fill-darkInputBackground;
+    @apply fill-surface;
   }
 
   .ql-table-dropdown > span.ql-table-tooltip-hover svg:nth-of-type(2) path {
-    @apply fill-lightForm stroke-lightPrimary;
-    @apply dark:fill-darkForm dark:stroke-darkPrimary;
+    @apply fill-surface stroke-primary;
   }
 
   .ql-table-dropdown:hover > span.ql-table-tooltip-hover svg:nth-of-type(2) path {
-    @apply fill-lightInputBackground stroke-lightPrimary;
-    @apply dark:fill-darkInputBackground dark:stroke-darkPrimary;
+    @apply fill-surface stroke-primary;
   }
 
   .properties-form-action-row {
     button {
-      @apply dark:bg-darkEditViewButtonBackground;
-      @apply bg-lightEditViewButtonBackground;
-      @apply dark:text-darkInputText;
-      @apply text-lightInputText;
+      @apply bg-surface-raised;
+      @apply text-text;
 
       &:hover {
-        @apply dark:bg-darkEditViewButtonBackgroundHover;
-        @apply bg-lightEditViewButtonBackgroundHover;
+        @apply bg-surface-active;
       }
     }
   }
 
   label {
     top: -75%;
-    @apply dark:text-darkInputText;
-    @apply text-lightInputText;
-    @apply dark:bg-darkForm;
-    @apply bg-lightForm;
+    @apply text-text;
+    @apply bg-surface;
   }
 }
 
   .ql-table-properties-form .properties-form-row .ql-table-check-container .ql-table-btns-checked  {
-    @apply dark:bg-darkEditViewButtonBackgroundHover;
-    @apply bg-lightEditViewButtonBackgroundHover;
+    @apply bg-surface-active;
     svg path {
-      @apply dark:stroke-darkPrimary;
-      @apply stroke-lightPrimary;
+      @apply stroke-primary;
     }
   }
 
   .ql-table-properties-form .properties-form-row .ql-table-check-container .ql-table-tooltip-hover:hover  {
-    @apply dark:bg-darkEditViewButtonBackgroundHover;
-    @apply bg-lightEditViewButtonBackgroundHover;
+    @apply bg-surface-active;
   }
 
   .ql-table-dropdown-properties .ql-table-dropdown-list li:hover {
-    @apply dark:bg-darkInputBackground;
-    @apply bg-lightInputBackground;
+    @apply bg-surface;
   }
 
   .ql-table-dropdown,.ql-table-dropdown li {
     &:hover {
-    @apply dark:bg-darkInputBackground;
-    @apply bg-lightInputBackground;
+    @apply bg-surface;
   }
 }
 
 .ql-table-switch-inner[aria-checked="true"] {
-  @apply dark:bg-darkPrimary;
-  @apply bg-lightPrimary;
+  @apply bg-primary;
 }
 
 .ql-table-triangle-down::before, .ql-table-triangle-down::after {
-  border-bottom: theme('colors.lightForm') !important;
-}
-
-.dark .ql-table-triangle-down::before,.dark .ql-table-triangle-down::after {
-  border-bottom: theme('colors.darkForm') !important;
+  border-bottom: var(--surface) !important;
 }
 
 .ql-table-color-container .color-picker .color-picker-select {
-  @apply dark:bg-darkForm;
-  @apply bg-lightForm;
+  @apply bg-surface;
   .erase-container:hover {
-    @apply dark:bg-darkInputBackground;
-    @apply bg-lightInputBackground;
+    @apply bg-surface;
   }
   svg path {
-    @apply dark:stroke-darkPrimary;
-    @apply stroke-lightPrimary;
+    @apply stroke-primary;
   }
   .color-picker-palette {
-    @apply dark:bg-darkForm;
-    @apply bg-lightForm;
+    @apply bg-surface;
   }
 }
 
