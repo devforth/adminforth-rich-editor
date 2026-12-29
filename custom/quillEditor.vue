@@ -814,7 +814,7 @@ function removeCompletionOnBlur() {
   @apply bg-surface;
 }
 
-.ql-table-select-label {
+.ql-table-select-container .ql-table-select-label {
   @apply text-text;
 }
 
@@ -825,7 +825,7 @@ function removeCompletionOnBlur() {
 
 .ql-table-menus-container, .ql-table-dropdown-list, .ql-table-properties-form {
 
-  h2 {
+  .properties-form-header {
     @apply text-text;
   }
 
