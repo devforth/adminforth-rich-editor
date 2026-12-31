@@ -1,7 +1,7 @@
 
 import type { IAdminForth, IHttpServer, AdminForthResource, AdminUser, IAdminForthPlugin } from "adminforth";
 import type { PluginOptions } from './types.js';
-import { AdminForthPlugin, Filters, RateLimiter } from "adminforth";
+import { AdminForthPlugin, Filters, RateLimiter, encodeRecordId } from "adminforth";
 import * as cheerio from 'cheerio';
 import { z } from "zod";
 
@@ -93,7 +93,6 @@ export default class RichEditorPlugin extends AdminForthPlugin {
     c.components.edit = filed;
 
     const editorRecordPkField = resourceConfig.columns.find(c => c.primaryKey);
-
 
     // if attachment configured we need a post-save hook to create attachment records for each image data-s3path
     if (this.options.attachments) {
@@ -191,7 +190,7 @@ export default class RichEditorPlugin extends AdminForthPlugin {
 
         // create attachment records
         await createAttachmentRecords(
-          adminforth, this.options, record[editorRecordPkField.name], s3Paths, adminUser);
+          adminforth, this.options, encodeRecordId(resourceConfig, record), s3Paths, adminUser);
 
         return { ok: true };
       });
@@ -233,13 +232,13 @@ export default class RichEditorPlugin extends AdminForthPlugin {
         async ({ record, adminUser }: { record: any, adminUser: AdminUser }) => {
           const existingAparts = await adminforth.resource(this.options.attachments.attachmentResource).list(
             [
-              Filters.EQ(this.options.attachments.attachmentRecordIdFieldName, record[editorRecordPkField.name]),
+              Filters.EQ(this.options.attachments.attachmentRecordIdFieldName, encodeRecordId(resourceConfig, record)),
               Filters.EQ(this.options.attachments.attachmentResourceIdFieldName, resourceConfig.resourceId)
             ]
           );
           const existingS3Paths = existingAparts.map((a: any) => a[this.options.attachments.attachmentFieldName]);
           process.env.HEAVY_DEBUG && console.log('📸 Found s3Paths to delete', existingS3Paths);
-          await deleteAttachmentRecords(adminforth, this.options, record[editorRecordPkField.name], existingS3Paths, adminUser);
+          await deleteAttachmentRecords(adminforth, this.options, encodeRecordId(resourceConfig, record), existingS3Paths, adminUser);
 
           return { ok: true };
         }

@@ -173,6 +173,7 @@ const props = defineProps<{
 
 const emit = defineEmits([
   'update:value',
+  'update:inValidity',
 ]);
 
 const currentValue: Ref<string> = ref('');
@@ -189,7 +190,26 @@ const wasQuillInitializedSuccessfully = ref(true);
 
 const selectedSymbolsCount = ref(0);
 
+let runningUploads = 0;
+
+// the form can not be saved until the image is in the text
 async function saveToServer(file: File) {
+  runningUploads++;
+  emit('update:inValidity', t('Upload in progress...'));
+  try {
+    await uploadAndInsertImage(file);
+  } finally {
+    runningUploads--;
+    // through the queue, so the text with the image is emitted first
+    updaterQueue.add(async () => {
+      if (runningUploads === 0) {
+        emit('update:inValidity', false);
+      }
+    });
+  }
+}
+
+async function uploadAndInsertImage(file: File) {
   const fd = new FormData();
   fd.append('image', file);
 
